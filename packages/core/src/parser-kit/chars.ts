@@ -114,6 +114,33 @@ export function isUnicodeLetter(c: number): boolean {
   return false;
 }
 
+/** A BMP character v12's `UNICODE_TEXT` matched that is no letter: a symbol block, a joiner or mark, or an emoji base. */
+export function isUnicodeSymbol(c: number): boolean {
+  return (
+    (c >= 0x2190 && c <= 0x2bff) ||
+    c === 0x200d ||
+    (c >= 0x20d0 && c <= 0x20ff) ||
+    (c >= 0xfe00 && c <= 0xfe0f) ||
+    c === 0x00a9 ||
+    c === 0x00ae ||
+    c === 0x203c ||
+    c === 0x2049 ||
+    c === 0x2122 ||
+    c === 0x3030 ||
+    c === 0x303d ||
+    c === 0x3297 ||
+    c === 0x3299
+  );
+}
+
+/** Length in UTF-16 units of the `UNICODE_TEXT` token starting at `text[i]`, or 0 when none starts there: an astral character takes 2, a BMP letter or symbol 1. */
+export function unicodeTextLength(text: string, i: number): number {
+  const cp = text.codePointAt(i) ?? Number.NaN;
+  if (cp > 0xffff) return 2;
+  if (isUnicodeLetter(cp) || isUnicodeSymbol(cp)) return 1;
+  return 0;
+}
+
 /**
  * The end of the code point at `text[i]`: `i + 2` on a surrogate pair, else `i + 1`. A lexer
  * that skips one bad character ends its error token here, so the token, and the diagnostic

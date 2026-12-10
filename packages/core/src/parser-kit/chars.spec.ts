@@ -11,8 +11,10 @@ import {
   isLineEnd,
   isSpace,
   isUnicodeLetter,
+  isUnicodeSymbol,
   isWord,
   PLUS,
+  unicodeTextLength,
 } from './index.ts';
 
 describe('char codes', () => {
@@ -72,6 +74,40 @@ describe('CharClass', () => {
       expect(isUnicodeLetter(code(c)), c).toBe(false);
     }
     expect(isUnicodeLetter(Number.NaN)).toBe(false);
+  });
+
+  it('knows the Unicode symbols of v12 flow.jison UNICODE_TEXT that are no letter', () => {
+    for (const c of [
+      '\u00a9',
+      '\u00ae',
+      '\u2122',
+      '\u203c',
+      '\u2049',
+      '\u3030',
+      '\u303d',
+      '\u3297',
+      '\u3299',
+      '\u2192',
+      '\u2605',
+      '\u200d',
+      '\ufe0f',
+      '\u20e3',
+    ]) {
+      expect(isUnicodeSymbol(code(c)), c).toBe(true);
+    }
+    for (const c of ['a', 'Ω', '×', '·', '—', ' ']) {
+      expect(isUnicodeSymbol(code(c)), c).toBe(false);
+    }
+    expect(isUnicodeSymbol(Number.NaN)).toBe(false);
+  });
+
+  it('gives the length of the UNICODE_TEXT token starting at an offset', () => {
+    expect(unicodeTextLength('😀', 0)).toBe(2);
+    expect(unicodeTextLength('a😀', 1)).toBe(2);
+    expect(unicodeTextLength('→', 0)).toBe(1);
+    expect(unicodeTextLength('Ω', 0)).toBe(1);
+    expect(unicodeTextLength('a', 0)).toBe(0);
+    expect(unicodeTextLength('\ud83d', 0)).toBe(0);
   });
 });
 

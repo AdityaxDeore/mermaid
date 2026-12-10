@@ -38,8 +38,8 @@ import {
   isDigit,
   isLineEnd,
   isSpace,
-  isUnicodeLetter,
   isWord,
+  unicodeTextLength,
   Kind,
   LBRACE,
   LBRACKET,
@@ -703,11 +703,15 @@ export abstract class FlowLexer extends StateLexer {
     return false;
   }
 
-  /** What is left: an id, or a letter outside ASCII. A dialect may read more before it. */
+  /** What is left: an id, or a character outside ASCII. A dialect may read more before it. */
   protected word(c: number): boolean {
     if (c <= ASCII_MAX) return this.nodeString();
-    if (!isUnicodeLetter(c)) return false;
-    return this.token(this.T.UnicodeText, 1);
+    // Symbols and emoji are not letters, so the letter table alone never matches them.
+    // An astral character reads as one token over its surrogate pair; a BMP symbol or
+    // emoji base reads as one token, as v12's `UNICODE_TEXT` read them.
+    const len = unicodeTextLength(this.text, this.p);
+    if (len > 0) return this.token(this.T.UnicodeText, len);
+    return false;
   }
 
   private string(c: number): boolean {

@@ -18,7 +18,9 @@ export {
   isLineEnd,
   isSpace,
   isUnicodeLetter,
+  isUnicodeSymbol,
   isWord,
+  unicodeTextLength,
 } from './chars.ts';
 export * from './char-codes.ts';
 export { execAt, lineEnd, matchAt, newlineAt, scanWhile } from './scanner.ts';

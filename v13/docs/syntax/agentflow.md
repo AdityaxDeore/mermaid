@@ -419,7 +419,7 @@ Modes: `INITIAL`, `string`, `md_string`, `acc_title`, `acc_descr`, `acc_descr_mu
 | INITIAL | COMMENT | `[ \t]*%%(?!\{)[^\n]*` |  | A `%%` comment, from its blanks to the line end: it ends a statement. |
 | INITIAL | NODE_STRING | `(?:[A-Za-z0-9!"#$%&'*+.`?\\_\/]\|-(?=[^>\-.]))+` |  | Node ids. `-` joins an id unless an arrow (`>`, `-`, `.`) follows; `=` never does. |
 | INITIAL | MINUS | `-` |  |  |
-| INITIAL | UNICODE_TEXT | `[\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u02C6-\u02D1\u02E0…` |  | Letters outside ASCII (v12's `UNICODE_TEXT` class), one per token. |
+| INITIAL | UNICODE_TEXT | `[\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u02C6-\u02D1\u02E0…` |  | Letters outside ASCII (v12's `UNICODE_TEXT` class), one per token. The hand-written lexer reads symbols and emoji as `UNICODE_TEXT` too (#8752); the grammar keeps v12's letter class. |
 | text | PIPE | `\\|` | pop | Plain label brackets, and the text inside them. |
 | * | PIPE | `\\|` | push(text) |  |
 | text | PE | `\)` | pop |  |
