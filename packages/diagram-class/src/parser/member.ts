@@ -71,7 +71,9 @@ export function method(text: string): MemberParts | undefined {
       let classifier: Classifier = isClassifier(mark) ? mark : '';
       if (classifier === '') {
         const last = returnType.slice(-1);
-        if (isClassifier(last)) {
+        // A `$` closing a `$$...$$` span is a delimiter, not a classifier: taking it
+        // would unbalance the span, as taking the trailing `$` of an attribute would.
+        if (isClassifier(last) && !(last === '$' && returnType.endsWith('$$'))) {
           classifier = last;
           returnType = returnType.slice(0, -1);
         }
@@ -94,7 +96,11 @@ export function attribute(text: string): MemberParts {
   const first = text.slice(0, 1);
   const last = text.slice(-1);
   const visibility: Visibility = isVisibility(first) ? first : '';
-  const classifier: Classifier = isClassifier(last) ? last : '';
+  // A trailing `$` that closes a `$$...$$` span is a delimiter, not a classifier:
+  // taking it would unbalance the span and defeat KaTeX detection downstream.
+  // Only a lone trailing `$` (or `*`) is a classifier.
+  const classifier: Classifier =
+    isClassifier(last) && !(last === '$' && text.endsWith('$$')) ? last : '';
   const name = text.slice(visibility ? 1 : 0, classifier ? text.length - 1 : text.length);
   return {
     kind: 'attribute',
@@ -174,6 +180,13 @@ export function memberText(m: MemberParts): string {
   let text = `${m.visibility ? '\\' + m.visibility : ''}${parseGenericTypes(m.name)}${sig}`
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
+  // A literal `\n` outside `$$...$$` spans is a line break (#6160): the label pipeline
+  // only breaks on real newlines. Inside a span it is a KaTeX command (`\nabla`), and
+  // after a backslash it is an escaped backslash: both stay as written. The parsed
+  // fields keep the sequence; only this text is translated.
+  text = text.replace(/\$\$[\s\S]*?\$\$|\\n/g, (match: string, offset: number, whole: string) =>
+    match.startsWith('$$') || (offset > 0 && whole[offset - 1] === '\\') ? match : '\n'
+  );
   if (text.startsWith('\\&lt;')) text = text.replace('\\&lt;', '~');
   return text;
 }
